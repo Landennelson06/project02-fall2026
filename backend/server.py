@@ -47,6 +47,7 @@ engine = create_async_engine(DATABASE_URL, echo=False)
 # Each request will get its own session to query the database
 AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
+
 # Step 4: Create a function to get database sessions
 # This is called a "dependency" - FastAPI will automatically call this
 # for each request and pass the result to your endpoint functions
@@ -64,6 +65,7 @@ async def get_db():
     async with AsyncSessionLocal() as session:
         yield session  # Give the session to the endpoint
         # After the endpoint finishes, the session is automatically closed
+
 
 # Step 5: Define what our API requests and responses will look like
 # These are called "Pydantic models" or "schemas"
@@ -104,6 +106,7 @@ class TodoResponse(TodoBase):
     class Config:
         from_attributes = True
 
+
 # Step 6: Create the FastAPI app
 # This is the main application object - it handles all incoming requests
 app = FastAPI(title="TODO API", description="A simple CRUD API for managing TODO items")
@@ -126,8 +129,9 @@ async def create_tables():
         await conn.run_sync(Base.metadata.create_all)
     print("✅ Database tables created successfully")
 
-
     # Step 8: Add CORS middleware to allow frontend requests
+
+
 # CORS (Cross-Origin Resource Sharing) is needed because your React app
 # runs on a different port (5173) than your API (8000)
 # Without this, browsers would block requests from your frontend
@@ -176,7 +180,8 @@ async def get_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
 
     return todo
 
-# Step 10: 
+
+# Step 10:
 # CREATE: Create a new todo
 @app.post("/todos", response_model=TodoResponse, status_code=201)
 async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
@@ -202,7 +207,7 @@ async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
     return db_todo
 
 
-# Step 11: 
+# Step 11:
 # UPDATE: Update an existing todo (PATCH - partial update)
 @app.patch("/todos/{todo_id}", response_model=TodoResponse)
 async def patch_todo(
@@ -255,6 +260,7 @@ async def delete_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
     await db.commit()
 
     return None
+
 
 # Step 13: Serve static files (frontend) in production
 # This must come AFTER all API routes so API routes are matched first
