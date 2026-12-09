@@ -1,4 +1,3 @@
-
 """
 Simple FastAPI Starter - TODO API
 ==================================
@@ -20,9 +19,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.future import select
-from sqlalchemy.orm import sessionmaker, selectinload
+from sqlalchemy.orm import selectinload, sessionmaker
 
-from models import Base, Todo, Category
+from models import Base, Category, Todo
 
 # Step 2: Load environment variables
 load_dotenv()
@@ -32,11 +31,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 
-AsyncSessionLocal = sessionmaker(
-    engine,
-    class_=AsyncSession,
-    expire_on_commit=False
-)
+AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 # Step 4: Database session dependency
@@ -46,6 +41,7 @@ async def get_db():
 
 
 # Step 5: Define request and response schemas
+
 
 class CategoryCreate(BaseModel):
     name: str
@@ -90,10 +86,7 @@ class TodoResponse(TodoBase):
 
 
 # Step 6: Create the FastAPI app
-app = FastAPI(
-    title="TODO API",
-    description="A simple CRUD API for managing TODO items"
-)
+app = FastAPI(title="TODO API", description="A simple CRUD API for managing TODO items")
 
 
 # Step 7: Create database tables on startup
@@ -117,12 +110,11 @@ app.add_middleware(
 
 # Step 9: API endpoints
 
+
 # READ: Get all todos
 @app.get("/todos", response_model=List[TodoResponse])
 async def get_all_todos(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
-        select(Todo).options(selectinload(Todo.categories))
-    )
+    result = await db.execute(select(Todo).options(selectinload(Todo.categories)))
 
     todos = result.scalars().all()
     return todos
@@ -132,18 +124,13 @@ async def get_all_todos(db: AsyncSession = Depends(get_db)):
 @app.get("/todos/{todo_id}", response_model=TodoResponse)
 async def get_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(Todo)
-        .options(selectinload(Todo.categories))
-        .where(Todo.id == todo_id)
+        select(Todo).options(selectinload(Todo.categories)).where(Todo.id == todo_id)
     )
 
     todo = result.scalar_one_or_none()
 
     if todo is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Todo with ID {todo_id} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
 
     return todo
 
@@ -158,10 +145,7 @@ async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
     )
 
     db_todo.categories = [
-        Category(
-            name=category.name,
-            color=category.color
-        )
+        Category(name=category.name, color=category.color)
         for category in todo.categories
     ]
 
@@ -175,32 +159,22 @@ async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
 # Step 11: UPDATE an existing todo
 @app.patch("/todos/{todo_id}", response_model=TodoResponse)
 async def patch_todo(
-    todo_id: int,
-    todo_update: TodoUpdate,
-    db: AsyncSession = Depends(get_db)
+    todo_id: int, todo_update: TodoUpdate, db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(
-        select(Todo)
-        .options(selectinload(Todo.categories))
-        .where(Todo.id == todo_id)
+        select(Todo).options(selectinload(Todo.categories)).where(Todo.id == todo_id)
     )
 
     db_todo = result.scalar_one_or_none()
 
     if db_todo is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Todo with ID {todo_id} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
 
     update_data = todo_update.model_dump(exclude_unset=True)
 
     if "categories" in update_data:
         db_todo.categories = [
-            Category(
-                name=category["name"],
-                color=category["color"]
-            )
+            Category(name=category["name"], color=category["color"])
             for category in update_data.pop("categories")
         ]
 
@@ -218,17 +192,12 @@ async def patch_todo(
 # Step 12: DELETE a todo
 @app.delete("/todos/{todo_id}", status_code=204)
 async def delete_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
-        select(Todo).where(Todo.id == todo_id)
-    )
+    result = await db.execute(select(Todo).where(Todo.id == todo_id))
 
     db_todo = result.scalar_one_or_none()
 
     if db_todo is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Todo with ID {todo_id} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
 
     await db.delete(db_todo)
     await db.commit()
@@ -237,17 +206,13 @@ async def delete_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
 
 
 # Step 13: Serve static files
-static_dir = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "static"
-)
+static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
 
 if os.path.exists(static_dir):
     app.mount(
         "/assets",
         StaticFiles(directory=os.path.join(static_dir, "assets")),
-        name="assets"
+        name="assets",
     )
 
     @app.get("/{full_path:path}")
@@ -257,18 +222,11 @@ if os.path.exists(static_dir):
         if os.path.exists(index_path):
             return FileResponse(index_path)
 
-        raise HTTPException(
-            status_code=404,
-            detail="Frontend not found"
-        )
+        raise HTTPException(status_code=404, detail="Frontend not found")
 
 
 # Step 14: Run the server
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=8000
-    )
+    uvicorn.run(app, host="0.0.0.0", port=8000)

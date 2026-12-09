@@ -18,8 +18,5 @@ class Todo(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     categories = relationship(
-        "Category",
-        back_populates="todo",
-        lazy="selectin",
-        cascade="all, delete-orphan"
+        "Category", back_populates="todo", lazy="selectin", cascade="all, delete-orphan"
     )
