@@ -45,7 +45,6 @@ li {
 span {
     font-weight: bold;
     color: black;
-    background-color: hotpink;
     padding: 2px 5px;
     border-radius: 5px;
 }
@@ -70,7 +69,6 @@ span {
 
 .form-container button {
     padding: 10px 20px;
-    background-color: hotpink;
     color: black;
     border: none;
     border-radius: 5px;
@@ -100,4 +98,31 @@ button:hover {
     color: #666;
     font-style: italic;
     margin-top: 10px;
+}
+
+.cat {
+    color: black;
+    padding: 3px 2px;
+    border-radius: 2px;
+}
+
+.categories {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    padding: 5px 5px;
+}
+
+.container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.top {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
 }
