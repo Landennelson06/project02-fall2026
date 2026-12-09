@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Card, Button, Tag, Empty, message } from 'antd';
 
 export default function Todos({ API_URL, refreshTrigger }) {
     const [todoList, setTodoList] = useState([]);
@@ -14,33 +15,72 @@ export default function Todos({ API_URL, refreshTrigger }) {
     }, [refreshTrigger]);
 
     async function deleteTodo(todoId) {
-        await fetch(`${API_URL}/todos/${todoId}`, {
+        const response = await fetch(`${API_URL}/todos/${todoId}`, {
             method: 'DELETE',
         });
+        if (response.ok) {
+            message.success('Deleted');
+        }
         fetchTodos();
     }
 
     return (
         <div className="todos-container">
-            <ul>
-                {todoList.map((todo) => (
-                    <li key={todo.id}>
-                        <div>
-                            {todo.completed ? (
-                                <span>Completed</span>
-                            ) : (
-                                <span>In Progress</span>
-                            )}{' '}
-                            {todo.title}
-                            <br />
-                            {todo.description}
-                        </div>
-                        <button onClick={() => deleteTodo(todo.id)}>
-                            Delete
-                        </button>
-                    </li>
-                ))}
-            </ul>
+            <div className="todo-cards">
+                {todoList.length === 0 ? (
+                    <Empty description="No todos yet" />
+                ) : (
+                    todoList.map((todo) => (
+                        <Card
+                            key={todo.id}
+                            className="todo-card"
+                            title={
+                                <div className="top">
+                                    <div>
+                                        <Tag
+                                            color={
+                                                todo.completed
+                                                    ? 'success'
+                                                    : 'processing'
+                                            }
+                                        >
+                                            {todo.completed
+                                                ? 'Completed'
+                                                : 'In Progress'}
+                                        </Tag>
+                                        {todo.title}
+                                    </div>
+
+                                    <Button
+                                        danger
+                                        onClick={() => deleteTodo(todo.id)}
+                                    >
+                                        Delete
+                                    </Button>
+                                </div>
+                            }
+                        >
+                            <div>{todo.description}</div>
+
+                            <div className="categories">
+                                {todo.categories.map((cat) => (
+                                    <span
+                                        key={cat.id}
+                                        style={{
+                                            backgroundColor: cat.color,
+                                            padding: '3px 8px',
+                                            borderRadius: '5px',
+                                            color: 'white',
+                                        }}
+                                    >
+                                        {cat.name}
+                                    </span>
+                                ))}
+                            </div>
+                        </Card>
+                    ))
+                )}
+            </div>
         </div>
     );
 }
